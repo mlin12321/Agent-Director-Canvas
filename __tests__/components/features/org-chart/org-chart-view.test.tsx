@@ -1570,8 +1570,10 @@ describe("OrgChartView", () => {
         [],
         [
           {
-            manager_node_id: "auth",
-            ic_node_id: "auth",
+            ends: [
+              { node_id: "auth", member: "ic" },
+              { node_id: "auth", member: "manager" },
+            ],
             messages: [
               {
                 at,
@@ -1586,13 +1588,17 @@ describe("OrgChartView", () => {
             ],
           },
           {
-            manager_node_id: "auth",
-            ic_node_id: "sessions",
+            ends: [
+              { node_id: "auth", member: "manager" },
+              { node_id: "sessions", member: "ic" },
+            ],
             messages: [{ at, sender: "manager", text: "Where do you stand?" }],
           },
           {
-            manager_node_id: "root",
-            ic_node_id: "auth",
+            ends: [
+              { node_id: "root", member: "manager" },
+              { node_id: "auth", member: "ic" },
+            ],
             messages: [{ at, sender: "manager", text: "Search waits on you." }],
           },
         ],

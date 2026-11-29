@@ -218,6 +218,7 @@ export function AgentInspectorDrawer({
               session={place.session}
               title={titles.get(place.session) ?? place.session}
               merge={place.merge}
+              agentType={node.agent_type}
               nodes={nodes}
             />
           ) : null,

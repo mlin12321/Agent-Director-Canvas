@@ -176,8 +176,10 @@ const MOCK_REPORTS: Record<NodeId, Report[]> = {
 const MOCK_THREADS: Record<NodeId, Thread[]> = {
   [ROOT_ID]: [
     {
-      manager_node_id: ROOT_ID,
-      ic_node_id: ROOT_ID,
+      ends: [
+        { node_id: ROOT_ID, member: "ic" },
+        { node_id: ROOT_ID, member: "manager" },
+      ],
       messages: [
         {
           at: "2026-05-11T08:40:00+00:00",
@@ -206,9 +208,11 @@ const MOCK_THREADS: Record<NodeId, Thread[]> = {
     },
     {
       // What the IC wrote to the IC of a team below; these go one way.
-      manager_node_id: ROOT_ID,
-      ic_node_id: "payments",
-      ic_to_ic: true,
+      ends: [
+        { node_id: ROOT_ID, member: "ic" },
+        { node_id: "payments", member: "ic" },
+      ],
+      gives_work: true,
       messages: [
         {
           at: "2026-05-12T09:30:00+00:00",
@@ -422,6 +426,7 @@ function buildMockSessions(): MockSession[] {
             kind: "team",
             key: "identity.worker",
             gate: "manager",
+            settled_with_teams: true,
             title: "identity/worker",
             session: "identity/passkeys, under identity",
             org: "identity/worker, under identity.api",
@@ -432,6 +437,7 @@ function buildMockSessions(): MockSession[] {
             document: "contracts",
             key: "identity",
             gate: "manager",
+            settled_with_teams: true,
             session: "Passkeys are verified by the worker.",
             org: "Sign-in tokens are issued by the API.",
             use: "replacement",
@@ -955,8 +961,10 @@ export const DIRECTOR_HANDLERS = [
     return HttpResponse.json(
       (MOCK_THREADS[teamId] ?? []).map((thread) => ({
         ...thread,
-        manager_node_id: placeId(thread.manager_node_id, sessionId),
-        ic_node_id: placeId(thread.ic_node_id, sessionId),
+        ends: thread.ends.map((end) => ({
+          ...end,
+          node_id: placeId(end.node_id, sessionId),
+        })),
       })),
     );
   }),

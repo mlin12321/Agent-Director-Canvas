@@ -378,6 +378,7 @@ describe("AgentInspectorDrawer", () => {
                   kind: "team",
                   key: "services.api.jobs",
                   gate: "manager",
+                  settled_with_teams: true,
                   title: "Jobs",
                   session: "services/api/jobs, under services.api",
                   org: "services/api/workers, under services.api",
@@ -390,6 +391,7 @@ describe("AgentInspectorDrawer", () => {
                   document: "contracts",
                   key: "services",
                   gate: "manager",
+                  settled_with_teams: true,
                   session: "Refunds go through Jobs.",
                   org: "Orders go through Jobs.",
                   use: null,
@@ -403,8 +405,8 @@ describe("AgentInspectorDrawer", () => {
 
     const block = screen.getByTestId(`merge-${SESSION.id}`);
     expect(block).toHaveTextContent("Refunds");
-    expect(block).toHaveTextContent("ORG_CHART$MERGE_FOR_IC");
-    expect(block).toHaveTextContent("ORG_CHART$MERGE_FOR_MANAGER");
+    // One heading for each member that settles something.
+    expect(within(block).getAllByText("ORG_CHART$MERGE_FOR")).toHaveLength(2);
     // Its code is not in yet, and nothing earlier is in its way.
     expect(block).not.toHaveTextContent("ORG_CHART$MERGE_CODE_IN");
     expect(block).not.toHaveTextContent("ORG_CHART$MERGE_QUEUED");
@@ -450,6 +452,7 @@ describe("AgentInspectorDrawer", () => {
                   kind: "team",
                   key: "services.api.jobs",
                   gate: "manager",
+                  settled_with_teams: true,
                   title: "Jobs",
                   session: "services/api/jobs, under services.api",
                   org: "no such team",

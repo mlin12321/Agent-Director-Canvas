@@ -491,11 +491,17 @@ describe("a review", () => {
 
 describe("what one IC wrote to the IC below", () => {
   const at = "2026-11-14T10:00:00+00:00";
-  const thread = (upper: NodeId, lower: NodeId, ic_to_ic: boolean): Thread => ({
-    manager_node_id: upper,
-    ic_node_id: lower,
-    ic_to_ic,
-    messages: [{ at, sender: ic_to_ic ? "ic" : "manager", text: "Hello." }],
+  const thread = (
+    upper: NodeId,
+    lower: NodeId,
+    gives_work: boolean,
+  ): Thread => ({
+    ends: [
+      { node_id: upper, member: gives_work ? "ic" : "manager" },
+      { node_id: lower, member: "ic" },
+    ],
+    gives_work,
+    messages: [{ at, sender: gives_work ? "ic" : "manager", text: "Hello." }],
   });
 
   it("is a thread of its own beside the Manager's with the same team", async () => {
@@ -516,8 +522,8 @@ describe("what one IC wrote to the IC below", () => {
       await within(messages).findAllByRole("group");
 
     expect(manager).toHaveAccessibleName("ORG_CHART$MESSAGES_BELOW");
-    expect(below).toHaveAccessibleName("ORG_CHART$MESSAGES_IC_BELOW");
+    expect(below).toHaveAccessibleName("ORG_CHART$MESSAGES_WORK_BELOW");
     expect(below).toHaveTextContent("ORG_CHART$ROLE_IC");
-    expect(above).toHaveAccessibleName("ORG_CHART$MESSAGES_IC_ABOVE");
+    expect(above).toHaveAccessibleName("ORG_CHART$MESSAGES_WORK_ABOVE");
   });
 });
