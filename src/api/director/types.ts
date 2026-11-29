@@ -35,7 +35,6 @@ export type {
   DirectorIsolationMode as IsolationMode,
   DirectorMemorySync as MemorySync,
   DirectorMerge as Merge,
-  DirectorMergeGate as MergeGate,
   DirectorMergeItem as MergeItem,
   DirectorMergeKind as MergeKind,
   DirectorNodeId as NodeId,
@@ -78,5 +77,6 @@ export type {
   DirectorTeamEventKind as TeamEventKind,
   DirectorTeamMatch as TeamMatch,
   DirectorThread as Thread,
+  DirectorThreadEnd as ThreadEnd,
   DirectorThreadMessage as ThreadMessage,
 } from "@openhands/typescript-client/clients";

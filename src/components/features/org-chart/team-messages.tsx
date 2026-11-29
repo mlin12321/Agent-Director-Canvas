@@ -4,6 +4,7 @@ import type {
   OrgNode,
   SessionTeam,
   Thread,
+  ThreadEnd,
 } from "#/api/director/types";
 import { teamOfPlace } from "#/constants/org-chart";
 import { useTeamMessages } from "#/hooks/query/use-team-messages";
@@ -19,9 +20,10 @@ interface TeamMessagesProps {
 }
 
 /**
- * What the ICs and Managers around a team have written to each other: the
- * team's own two, its Manager with the ICs directly below, and the Manager
- * above with its IC. Read-only; the agents write these themselves.
+ * What the members around a team have written to each other: two of its
+ * own, one of its own with one of a team directly below, and one of the
+ * team above with one of its own. Read-only; the agents write these
+ * themselves.
  */
 export function TeamMessages({ node, places, nodes }: TeamMessagesProps) {
   const { t } = useTranslation("openhands");
@@ -33,31 +35,36 @@ export function TeamMessages({ node, places, nodes }: TeamMessagesProps) {
   if (!messages.isSuccess) return null;
 
   // A thread names places; the page knows teams by their own ids.
-  const titleOf = (id: NodeId) => nodes?.get(teamOfPlace(id))?.title ?? id;
+  const teamOf = (id: NodeId) => nodes?.get(teamOfPlace(id));
+  const titleOf = (id: NodeId) => teamOf(id)?.title ?? id;
   const here = (id: NodeId) => teamOfPlace(id) === node.id;
+  // A member is called what the type of its own team calls it.
+  const called = (end: ThreadEnd) =>
+    words.label(types.member(end.member, teamOf(end.node_id)?.agent_type));
   const heading = (thread: Thread) => {
-    if (thread.ic_to_ic) {
-      // One way: the IC of `manager_node_id` writes to the IC below it.
-      return here(thread.ic_node_id)
-        ? t(I18nKey.ORG_CHART$MESSAGES_IC_ABOVE, {
-            team: titleOf(thread.manager_node_id),
-          })
-        : t(I18nKey.ORG_CHART$MESSAGES_IC_BELOW, {
-            team: titleOf(thread.ic_node_id),
-          });
+    // Of two teams, the member of the team above is the first.
+    const [upper, lower] = thread.ends;
+    const names = { first: called(upper), second: called(lower) };
+    if (!here(upper.node_id)) {
+      return t(
+        thread.gives_work
+          ? I18nKey.ORG_CHART$MESSAGES_WORK_ABOVE
+          : I18nKey.ORG_CHART$MESSAGES_ABOVE,
+        { ...names, team: titleOf(upper.node_id) },
+      );
     }
-    if (!here(thread.manager_node_id)) {
-      return t(I18nKey.ORG_CHART$MESSAGES_ABOVE, {
-        team: titleOf(thread.manager_node_id),
-      });
+    if (!here(lower.node_id)) {
+      return t(
+        thread.gives_work
+          ? I18nKey.ORG_CHART$MESSAGES_WORK_BELOW
+          : I18nKey.ORG_CHART$MESSAGES_BELOW,
+        { ...names, team: titleOf(lower.node_id) },
+      );
     }
-    if (!here(thread.ic_node_id)) {
-      return t(I18nKey.ORG_CHART$MESSAGES_BELOW, {
-        team: titleOf(thread.ic_node_id),
-      });
-    }
-    return t(I18nKey.ORG_CHART$MESSAGES_OWN);
+    return t(I18nKey.ORG_CHART$MESSAGES_OWN, names);
   };
+  const keyOf = (thread: Thread) =>
+    thread.ends.map((end) => `${end.node_id}/${end.member}`).join("/");
 
   return (
     <section
@@ -74,7 +81,7 @@ export function TeamMessages({ node, places, nodes }: TeamMessagesProps) {
       ) : (
         messages.data.map((thread) => (
           <div
-            key={`${thread.manager_node_id}/${thread.ic_node_id}/${thread.ic_to_ic ? "ic" : "manager"}`}
+            key={keyOf(thread)}
             role="group"
             aria-label={heading(thread)}
             className="flex flex-col gap-1.5"

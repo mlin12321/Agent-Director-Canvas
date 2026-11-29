@@ -1,17 +1,7 @@
 import { useTranslation } from "react-i18next";
-import type {
-  Merge,
-  MergeGate,
-  MergeItem,
-  NodeId,
-  OrgNode,
-} from "#/api/director/types";
+import type { Merge, MergeItem, NodeId, OrgNode } from "#/api/director/types";
 import { I18nKey } from "#/i18n/declaration";
-
-const GATES: ReadonlyArray<[MergeGate, I18nKey]> = [
-  ["ic", I18nKey.ORG_CHART$MERGE_FOR_IC],
-  ["manager", I18nKey.ORG_CHART$MERGE_FOR_MANAGER],
-];
+import { useMemberWords, useTeamTypes } from "./team-types";
 
 const USE_KEYS = {
   org: I18nKey.ORG_CHART$MERGE_USE_ORG,
@@ -24,17 +14,30 @@ interface MergeWaitsProps {
   title: string;
   session: string;
   merge: Merge;
+  /** The type of the team the work is reviewed at, which names who settles. */
+  agentType?: string | null;
   nodes?: ReadonlyMap<NodeId, OrgNode>;
 }
 
 /**
  * What waits of the work a session submitted before it is the org's: what
- * its reviewing IC and the Manager beside it each have to settle, with what
- * they decided, and how far it has come.
+ * each member of the team that reviews it has to settle, with what was
+ * decided, and how far it has come.
  */
-export function MergeWaits({ title, session, merge, nodes }: MergeWaitsProps) {
+export function MergeWaits({
+  title,
+  session,
+  merge,
+  agentType,
+  nodes,
+}: MergeWaitsProps) {
   const { t } = useTranslation("openhands");
+  const types = useTeamTypes();
+  const words = useMemberWords();
   const items = merge.items ?? [];
+  // Each item names the member that settles it; members in the order
+  // their first item comes.
+  const gates = [...new Set(items.map((item) => item.gate))];
   if (!items.length && !merge.code_landed && !merge.org_queued) return null;
   const titleOf = (id: NodeId) => nodes?.get(id)?.title ?? id;
 
@@ -59,12 +62,16 @@ export function MergeWaits({ title, session, merge, nodes }: MergeWaitsProps) {
           {t(I18nKey.ORG_CHART$MERGE_QUEUED)}
         </p>
       ) : null}
-      {GATES.map(([gate, heading]) => {
+      {gates.map((gate) => {
         const waiting = items.filter((item) => item.gate === gate);
         if (!waiting.length) return null;
         return (
           <div key={gate} className="flex flex-col gap-1">
-            <h4 className="text-xs text-muted">{t(heading)}</h4>
+            <h4 className="text-xs text-muted">
+              {t(I18nKey.ORG_CHART$MERGE_FOR, {
+                member: words.lead(types.member(gate, agentType)),
+              })}
+            </h4>
             <ul className="flex flex-col gap-1 text-xs">
               {waiting.map((item) => (
                 <li key={`${item.kind} ${item.document ?? ""} ${item.key}`}>
@@ -92,7 +99,7 @@ export function MergeWaits({ title, session, merge, nodes }: MergeWaitsProps) {
                       })}
                     </span>
                   ) : null}
-                  {gate === "manager" ? (
+                  {item.settled_with_teams ? (
                     <span
                       className={
                         item.use
