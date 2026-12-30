@@ -401,7 +401,7 @@ export function FileDiffView({
               data-testid="file-edit-save"
               disabled={edit.isSaving || draft === (diff?.modified ?? "")}
               onClick={saveDraft}
-              className="h-8 rounded-lg bg-primary px-3 text-xs text-primary-foreground disabled:opacity-40"
+              className="h-8 rounded-lg bg-primary px-3 text-xs text-on-accent disabled:opacity-40"
             >
               {t(I18nKey.BUTTON$SAVE)}
             </button>
@@ -438,6 +438,11 @@ export function FileDiffView({
             ...SHARED_EDITOR_OPTIONS,
             renderSideBySide: !isAdded && !isDeleted,
             hideUnchangedRegions: { enabled: true },
+            // The gutter only offers "Revert Block", which needs a writable
+            // modified side, so it is always empty here. Monaco 0.55 also
+            // leaks it on dispose: its menu outlives the editor's context-key
+            // service and throws if a context change is still debounced.
+            renderGutterMenu: false,
           }}
         />,
       );
