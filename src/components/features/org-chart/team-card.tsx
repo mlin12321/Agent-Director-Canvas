@@ -118,7 +118,7 @@ export const TeamCard = React.memo(function TeamCard({
             aria-label={t(I18nKey.ORG_CHART$ESCALATION_COUNT, {
               count: work.waiting.length,
             })}
-            className="flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-feedback-error"
+            className="flex shrink-0 items-center gap-0.5 text-2xs font-medium text-feedback-error"
           >
             <TriangleAlert width={11} height={11} aria-hidden="true" />
             {work.waiting.length}
@@ -126,20 +126,20 @@ export const TeamCard = React.memo(function TeamCard({
         ) : null}
       </span>
       {waiting ? (
-        <span className="w-full truncate text-[11px] text-contrast">
+        <span className="w-full truncate text-2xs text-contrast">
           {t(I18nKey.ORG_CHART$WAITING_TO_START)}
         </span>
       ) : null}
       {work.headline && !waiting ? (
         <span
           data-testid="org-team-headline"
-          className="line-clamp-3 w-full text-[11px] leading-snug text-text-secondary"
+          className="line-clamp-3 w-full text-2xs leading-snug text-text-secondary"
         >
           {work.headline}
         </span>
       ) : null}
       {subTeams > 0 || sessions > 0 ? (
-        <span className="w-full truncate text-[11px] text-contrast">
+        <span className="w-full truncate text-2xs text-contrast">
           {subTeams > 0
             ? t(I18nKey.ORG_CHART$SUB_TEAMS, { count: subTeams })
             : null}

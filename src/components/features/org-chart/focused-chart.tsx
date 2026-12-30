@@ -136,7 +136,7 @@ export function FocusedChart({
           title={t(I18nKey.ORG_CHART$GO_UP, { title: parent.title })}
           className="group flex flex-col items-center text-muted hover:text-contrast"
         >
-          <span className="flex h-6 items-center gap-1 rounded-md border border-border px-2 text-[11px] font-medium group-hover:border-contrast">
+          <span className="flex h-6 items-center gap-1 rounded-md border border-border px-2 text-2xs font-medium group-hover:border-contrast">
             <ArrowUp width={12} height={12} aria-hidden="true" />
             {t(I18nKey.ORG_CHART$UP_ONE_LEVEL)}
           </span>

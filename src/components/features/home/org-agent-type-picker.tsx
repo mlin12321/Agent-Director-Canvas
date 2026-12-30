@@ -125,10 +125,17 @@ export function OrgAgentTypePicker({
           position="top"
           alignment="left"
           spacing="none"
-          className="z-60 mb-2 min-w-50 max-w-80 profile-menu-height overflow-y-auto"
+          className="z-60 mb-2 min-w-50 max-w-80 managed-agent-menu-height overflow-y-auto"
         >
           <li role="presentation" className="px-2 pt-1 pb-0.5">
-            <Typography.Text className="menu-caption-text font-medium text-text-dim uppercase tracking-wide leading-4">
+            <Typography.Text
+              size="menuCaption"
+              weight="medium"
+              casing="uppercase"
+              tracking="wide"
+              leading="4"
+              className="text-text-dim"
+            >
               {choices.hasOrg ? title : t(I18nKey.HOME$ORG_AGENT_TYPE)}
             </Typography.Text>
           </li>
@@ -153,7 +160,11 @@ export function OrgAgentTypePicker({
                     {row.label}
                   </span>
                   {row.detail && (
-                    <Typography.Text className="menu-caption-text text-text-dim leading-4">
+                    <Typography.Text
+                      size="menuCaption"
+                      leading="4"
+                      className="text-text-dim"
+                    >
                       {row.detail}
                     </Typography.Text>
                   )}
@@ -171,7 +182,11 @@ export function OrgAgentTypePicker({
           ))}
           {!choices.hasOrg && (
             <li role="presentation" className="px-2 pt-0.5 pb-1">
-              <Typography.Text className="menu-caption-text text-text-dim leading-4">
+              <Typography.Text
+                size="menuCaption"
+                leading="4"
+                className="text-text-dim"
+              >
                 {t(I18nKey.HOME$ORG_AGENT_TYPE_HELP)}
               </Typography.Text>
             </li>

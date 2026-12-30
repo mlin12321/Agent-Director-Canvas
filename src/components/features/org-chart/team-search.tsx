@@ -111,7 +111,7 @@ export function TeamSearch() {
                 <span className="truncate text-xs font-medium text-contrast">
                   {team.title}
                 </span>
-                <code className="truncate text-[11px] text-muted">
+                <code className="truncate text-2xs text-muted">
                   {team.path || "/"}
                 </code>
               </li>
